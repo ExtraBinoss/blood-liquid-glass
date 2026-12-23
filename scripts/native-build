@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+out=${1:-build/glass-gallery}
+if [ ! -f build/liquid-glass.h ] || [ ! -f build/libliquid-glass.so ]; then
+    echo "Build the native Blood library first (see README)." >&2
+    exit 1
+fi
+root=$PWD
+${CC:-cc} -std=c17 -O2 -Wall -Wextra -Werror -Ibuild -Ipkg/liquid-glass \
+    native/gallery.c $(pkg-config --cflags --libs gtk4 epoxy) \
+    -Lbuild -lliquid-glass -Wl,-rpath,"$root/build" -lm -o "$out"

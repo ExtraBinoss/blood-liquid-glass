@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+temp=$(mktemp -d)
+cleanup() {
+    # Portals started by the private compositor can briefly retain a FUSE mount.
+    sleep .6
+    rm -rf --one-file-system -- "$temp" 2>/dev/null || true
+}
+trap cleanup EXIT
+scripts/native-build "$temp/glass-gallery"
+unset DISPLAY WAYLAND_SOCKET WAYLAND_DISPLAY
+export HOME=$temp XDG_RUNTIME_DIR=$temp XDG_CONFIG_HOME=$temp/config XDG_CACHE_HOME=$temp/cache XDG_DATA_HOME=$temp/data
+export WAYLAND_DISPLAY="blood-glass-test-$$" GTK_A11Y=none GIO_USE_VFS=local
+export GDK_BACKEND=wayland GSETTINGS_BACKEND=memory LIBGL_ALWAYS_SOFTWARE=1
+dbus-run-session -- mutter --headless --no-x11 --virtual-monitor 1280x720 \
+    --wayland-display "$WAYLAND_DISPLAY" -- timeout 12 "$temp/glass-gallery" --smoke

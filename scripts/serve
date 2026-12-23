@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if [ ! -s web/liquid-glass.wasm ]; then scripts/build; fi
+exec python3 -m http.server "${PORT:-8765}" --bind 127.0.0.1 --directory "$PWD/web"

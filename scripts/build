@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p build
+python3 scripts/shaders.py
+if [ -z "${BLOOD_WASM_LD:-}" ]; then
+    if command -v wasm-ld >/dev/null 2>&1; then
+        BLOOD_WASM_LD=$(command -v wasm-ld)
+    elif command -v rustc >/dev/null 2>&1; then
+        sysroot=$(rustc --print sysroot)
+        host=$(rustc -vV | sed -n 's/^host: //p')
+        BLOOD_WASM_LD="$sysroot/lib/rustlib/$host/bin/gcc-ld/wasm-ld"
+    fi
+fi
+if [ ! -x "${BLOOD_WASM_LD:-}" ]; then
+    echo 'Install LLVM lld / wasm-ld, or set BLOOD_WASM_LD to the wasm linker.' >&2
+    exit 1
+fi
+export BLOOD_WASM_LD
+scripts/blood build liquid.glass.abi --emit cdylib --emit-header build/liquid-glass.h -o build/libliquid-glass.so
+scripts/blood build liquid.glass.abi --target wasm32-unknown-unknown --emit cdylib --emit-header build/glass-wasm.h -o web/liquid-glass.wasm

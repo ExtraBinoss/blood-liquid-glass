@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+temp=$(mktemp -d)
+trap 'rm -rf -- "$temp"' EXIT HUP INT TERM
+root=$PWD
+${CC:-cc} -std=c17 -O2 -Wall -Wextra -Werror -Ibuild tests/pixel-parity.c \
+    -Lbuild -lliquid-glass -Wl,-rpath,"$root/build" -o "$temp/pixel-parity"
+"$temp/pixel-parity" > "$temp/fixtures.bgra"
+node tests/pixel-parity.mjs "$temp/fixtures.bgra" web/liquid-glass.wasm

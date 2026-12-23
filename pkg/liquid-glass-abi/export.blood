@@ -1,0 +1,10 @@
+namespace liquid.glass.abi
+
+/// Render a capsule using the original Glimpse material (premultiplied BGRA8).
+/// Returns 1 on accepted dimensions, 0 otherwise.
+@export("glass_render")
+pub fn render_export(mut pixels: [u8], backdrop: [u8], w: u64, h: u64, accent: i32) -> i32 {
+    if h < 2 || w < h || w > 4096 || h > 512 || pixels.len != w*h*4 { return 0 }
+    liquid.glass.render(mut pixels, backdrop, w, h, accent)
+    1
+}

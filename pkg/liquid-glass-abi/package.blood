@@ -1,0 +1,6 @@
+Package {
+    name: "liquid.glass.abi"
+    caps: []
+    deps: [Dep { name: "liquid.glass" }]
+    ffi: Ffi { symbols: ["glass_render"] }
+}
