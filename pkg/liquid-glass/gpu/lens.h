@@ -8,7 +8,7 @@
 // to the largest control. Each copy contains only the visible control bounds.
 typedef struct {
     GLuint program, vao, texture;
-    GLint bounds, patch, corner, rail, thumb, button, lift, opacity, detail;
+    GLint bounds, patch, corner, rail, thumb, button, button_base, rail_value, lift, opacity, detail;
     int width, height;
     gboolean failed, traced;
 } GpGlass;
@@ -32,7 +32,7 @@ static const char gp_glass_fragment[] =
     "#version 330 core\n"
     "uniform sampler2D backdrop;"
     "uniform vec4 bounds, region;"
-    "uniform float corner, button, opacity, detail;"
+    "uniform float corner, button, opacity, detail, buttonBase;"
     "out vec4 color;"
     "vec4 samplePatch(vec2 p) {"
     "  vec2 uv = clamp(p-region.xy, vec2(.5), region.zw-.5);"
@@ -72,13 +72,13 @@ static const char gp_glass_fragment[] =
     "  float fill = pow(max(dot(n,vec3(.58,-.69,.433)),0.),16.);"
     "  float shine = .025+.065*pow(clamp(.5+q.y/bounds.w,0.,1.),2.)"
     "    + .43*fresnel+rim*(.23+.085*n.y)+.65*key+.42*fill+.085*slope*slope;"
-    "  if (button>0.) {"
-    "    c = mix(c,vec3(1.,.945,.94),button);"
-    "    shine *= 1.65;"
-    "  } else {"
+    // Crossfade the material instead of switching on the spring crossing zero.
+    "  vec3 untoned = c;"
     "  c *= .64-.33*dot(c,vec3(.21,.72,.07));"
     "  c += vec3(.067,.052,.061);"
-    "  }"
+    "  float hot = clamp(buttonBase+button,0.,1.);"
+    "  c = mix(c,mix(untoned,vec3(1.,.945,.94),clamp(button,0.,1.)),hot);"
+    "  shine *= mix(1.,1.65,hot);"
     "  c = mix(c,vec3(1.,.977,.962),clamp(shine*.43,0.,1.));"
     "  if (rail.w>0. && abs(p.y-rail.z)<23.*rail.w && p.x>rail.x-32.*rail.w && p.x<rail.y+32.*rail.w)"
     "    c = mix(c,slider(c,p),detail);"
@@ -125,6 +125,8 @@ static gboolean gp_glass_init_gpu(GpGlass *g) {
     }
     g->lift=glGetUniformLocation(g->program,"lift");
     g->button=glGetUniformLocation(g->program,"button");
+    g->button_base=glGetUniformLocation(g->program,"buttonBase");
+    g->rail_value=glGetUniformLocation(g->program,"railValue");
     g->rail=glGetUniformLocation(g->program,"rail");
     g->thumb=glGetUniformLocation(g->program,"thumb");
     g->detail=glGetUniformLocation(g->program,"detail");
@@ -159,6 +161,12 @@ static void gp_glass_track(GpGlass *g, GtkWidget *area, GtkWidget *lens,
     float centre=vp[1]+vp[3]-at.y*sy;
     float x=left+(.5f*(a+b)-rect.x)*sx;
     gboolean rtl=gtk_range_get_flippable(range) && gtk_widget_get_direction(t->scale)==GTK_TEXT_DIR_RTL;
+    GtkAdjustment *adjustment = gtk_range_get_adjustment(range);
+    double lower = gtk_adjustment_get_lower(adjustment);
+    double upper = gtk_adjustment_get_upper(adjustment) - gtk_adjustment_get_page_size(adjustment);
+    double value = gtk_range_get_value(range);
+    float fraction = upper > lower ? CLAMP((value-lower)/(upper-lower),0.,1.) : 0.f;
+    glUniform1f(g->rail_value,fraction);
     glUniform4f(g->rail,left,right,centre,sy);
     glUniform1f(g->lift,t->lift*sy);
     glUniform4f(g->thumb,x,MAX(t->width*sx,t->height*sy),t->height*sy,
@@ -233,6 +241,7 @@ static gboolean gp_glass_patch(GpGlass *g, GtkWidget *area, GtkWidget *lens, con
         tint = .048f + .032f*hot + .012f*pressure;
     }
     glUniform1f(g->button,tint);
+    glUniform1f(g->button_base,button ? 1.f : 0.f);
     glUniform1f(g->detail,gp_glass_detail(lens));
     gp_glass_track(g,area,lens,vp,sx,sy);
     glUniform1f(g->corner, gtk_widget_has_css_class(lens,"gp-settings") ? 26.f*sx : 4096.f);

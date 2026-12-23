@@ -2,7 +2,7 @@
 #include "gpu/lens.h"
 #include "gtk/pager.h"
 #include "gtk/popover.h"
-#include "gtk/slider.h"
+#include "gtk/slider_tests.h"
 #include "gtk/surface.h"
 
 #include <stdio.h>
@@ -308,6 +308,7 @@ int main(int argc, char **argv) {
     Gallery g={.smoke=argc==2 && !strcmp(argv[1],"--smoke")};
     if (argc>1 && !g.smoke) { fprintf(stderr,"usage: %s [--smoke]\n",argv[0]); return 2; }
     gtk_init();
+    if (g.smoke) lg_slider_test();
     g.loop=g_main_loop_new(NULL,FALSE);
     setup(&g);
     if (g.smoke) g.smoke_timer=g_timeout_add(700,G_SOURCE_FUNC(verify),&g);

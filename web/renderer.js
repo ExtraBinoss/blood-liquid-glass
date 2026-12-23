@@ -53,7 +53,7 @@ export class GlassRenderer {
     return true;
   }
   /** Device-pixel bounds in bottom-left framebuffer space. Each lens samples its existing backdrop. */
-  lens({x,y,w,h,corner=Math.min(w,h)/2,opacity=1,button=0,rail=[0,0,0,0],thumb=[0,0,0,1],lift=0,detail=1,tone=0,refraction=1,blur=1}) {
+  lens({x,y,w,h,corner=Math.min(w,h)/2,opacity=1,button=0,buttonBase=0,railValue=0,rail=[0,0,0,0],thumb=[0,0,0,1],lift=0,detail=1,tone=0,refraction=1,blur=1}) {
     const gl=this.gl,W=this.canvas.width,H=this.canvas.height;
     if(w<2||h<2||opacity<=0)return;
     const left=Math.max(0,Math.floor(x)),bottom=Math.max(0,Math.floor(y));
@@ -67,7 +67,7 @@ export class GlassRenderer {
     gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,left,bottom,width,height);
     const {p,u}=this.material;gl.useProgram(p);
     gl.uniform1i(u.backdrop,0);gl.uniform4f(u.bounds,x,y,w,h);gl.uniform4f(u.region,left,bottom,width,height);
-    gl.uniform1i(u.materialTone,tone);gl.uniform1f(u.refractionScale,refraction);gl.uniform1f(u.blurScale,blur);gl.uniform1f(u.corner,corner);gl.uniform1f(u.opacity,opacity);gl.uniform1f(u.button,button);gl.uniform1f(u.detail,detail);
+    gl.uniform1i(u.materialTone,tone);gl.uniform1f(u.refractionScale,refraction);gl.uniform1f(u.blurScale,blur);gl.uniform1f(u.corner,corner);gl.uniform1f(u.opacity,opacity);gl.uniform1f(u.button,button);gl.uniform1f(u.buttonBase,buttonBase);gl.uniform1f(u.railValue,railValue);gl.uniform1f(u.detail,detail);
     gl.uniform4fv(u.rail,rail);gl.uniform4fv(u.thumb,thumb);gl.uniform1f(u.lift,lift);
     gl.enable(gl.SCISSOR_TEST);gl.scissor(left,bottom,width,height);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
   }

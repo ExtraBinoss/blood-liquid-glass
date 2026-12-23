@@ -2,14 +2,14 @@
 #include "spring.h"
 #include "../gpu/lens.h"
 
-// Two damped dimensions give the thumb a short vertical lift on press,
-// horizontal stretch while dragging and an elastic return on release.
+// Two damped dimensions stretch the thumb around the track centre,
+// with an elastic return on release. The optical cap never floats off-axis.
 typedef struct {
     GpGlassThumb cap;
     GtkWidget *area, *panel;
-    float width_speed, height_speed, lift_speed;
-    double start_y, last_x;
-    float target_lift, stretch;
+    float width_speed, height_speed;
+    double last_x;
+    float stretch;
     guint32 last_motion;
     gint64 time;
     guint tick;
@@ -36,7 +36,7 @@ static gboolean lg_slider_step(GpSlider *s, gboolean hot, float dt) {
     s->stretch *= MAX(0.f, 1.f - 14.f * dt);
     gboolean active = lg_spring_step(&s->cap.width, &s->width_speed, w, dt);
     active |= lg_spring_step(&s->cap.height, &s->height_speed, h, dt);
-    active |= lg_spring_step(&s->cap.lift, &s->lift_speed, s->target_lift, dt);
+    s->cap.lift = 0;
     return active || s->stretch > .05f;
 }
 
@@ -88,22 +88,20 @@ static gboolean lg_slider_event(GtkEventControllerLegacy *controller, GdkEvent *
             return FALSE;
         G_GNUC_FALLTHROUGH;
     case GDK_TOUCH_BEGIN:
-        gdk_event_get_position(event, &s->last_x, &s->start_y);
+        gdk_event_get_position(event, &s->last_x, &y);
         s->last_motion = gdk_event_get_time(event);
         s->down = TRUE;
-        s->target_lift = 1.5f;
         break;
     case GDK_TOUCH_UPDATE:
     case GDK_MOTION_NOTIFY:
         if (!s->down || !gdk_event_get_position(event, &x, &y))
             return FALSE;
         // GTK may generate a motion event at the press position.
-        if (!s->dragging && ABS(x - s->last_x) < 2 && ABS(y - s->start_y) < 2)
+        if (!s->dragging && ABS(x - s->last_x) < 2)
             return FALSE;
         guint32 now = gdk_event_get_time(event);
         double speed = ABS(x - s->last_x) / MAX(1u, now - s->last_motion);
         s->stretch = MAX(s->stretch, MIN(speed * 7., 10.));
-        s->target_lift = CLAMP(1.5 + (s->start_y - y) * .25, -4., 4.);
         s->last_x = x;
         s->last_motion = now;
         s->dragging = TRUE;
@@ -112,7 +110,7 @@ static gboolean lg_slider_event(GtkEventControllerLegacy *controller, GdkEvent *
     case GDK_TOUCH_CANCEL:
     case GDK_TOUCH_END:
     case GDK_GRAB_BROKEN:
-        s->target_lift = s->stretch = 0;
+        s->stretch = 0;
         s->down = s->dragging = FALSE;
         break;
     default:

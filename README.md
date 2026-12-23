@@ -13,7 +13,7 @@ scripts/serve
 scripts/native-run
 ```
 
-The demo includes glass buttons, transport, elastic slider thumbs, segmented choices, nested surfaces, pager, expanding popovers and reduced-motion support. Switch the backdrop using the top-right button. The coastal wallpaper is original generated demo art; the Dusk wallpaper and its source come from Glimpse.
+The demo includes glass buttons, transport, track-centred elastic slider thumbs, segmented choices, nested surfaces, pager, expanding popovers and reduced-motion support. Switch the backdrop using the top-right button. The coastal wallpaper is original generated demo art; the Dusk wallpaper and its source come from Glimpse.
 
 ### Architecture
 
@@ -21,7 +21,7 @@ The demo includes glass buttons, transport, elastic slider thumbs, segmented cho
 |---|---|
 | `pkg/liquid-glass` | Unchanged Glimpse pure Blood `liquid.glass.render`, with lens tests and benchmarks. No dependencies or FFI. |
 | `pkg/liquid-glass-abi` | Narrow exported ABI for native `.so` and WebAssembly; no browser-specific code. |
-| `pkg/liquid-glass/gtk`, `gpu` | Original GTK widgets, OpenGL shader, optical cap, slider and spring material adapters. |
+| `pkg/liquid-glass/gtk`, `gpu` | Glimpse GTK widgets, OpenGL shader, optical cap, track-centred slider and spring material adapters. |
 | `web/renderer.js` | Reusable WebGL2 renderer with per-lens framebuffer sampling. Shader generated from the original C GLSL, with optional tone/refraction/blur uniforms for the web gallery. |
 | `web/wasm.js` | Buffer bridge for the actual Blood WASM optical lens (BGRA premultiplied → Canvas RGBA). |
 | `web/motion.js` | Reusable analytic spring and horizontal-first popover morph from GTK motion. |

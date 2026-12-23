@@ -1,7 +1,7 @@
 // Device-space track endpoints, centre, scale and thumb dimensions. The
 // underlying panel pass owns the video patch, including when playback pauses.
 "uniform vec4 rail, thumb;"
-"uniform float lift;"
+"uniform float lift, railValue;"
 "vec3 slider(vec3 panel, vec2 p) {"
 "  vec2 q = p-vec2(thumb.x,rail.z+lift);"
 "  float r = thumb.z*.5;"
@@ -26,7 +26,8 @@
 "  }"
 "  float x = clamp(sampleAt.x,rail.x,rail.y);"
 "  float track = length(sampleAt-vec2(x,rail.z))-2.3*rail.w;"
-"  float fill = smoothstep(-.7,.7,(thumb.x-sampleAt.x)*thumb.w);"
+// At exact limits, even the rounded end caps and refracted track are fully empty/full.
+"  float fill = railValue<=0. ? 0. : railValue>=1. ? 1. : smoothstep(-.7,.7,(thumb.x-sampleAt.x)*thumb.w);"
 "  vec3 ink = mix(mix(panel,vec3(.95,.90,.94),.40),vec3(1.,.165,.282),fill);"
 "  vec3 c = mix(ink,panel,smoothstep(-.6,.6,track));"
 "  float shadow = smoothstep(-5.*rail.w,0.,depth-q.y*.19);"

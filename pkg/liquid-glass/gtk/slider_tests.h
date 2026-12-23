@@ -10,18 +10,16 @@ static void lg_slider_test(void) {
     for (int i = 0; i < 60; i++) lg_slider_step(&s, TRUE, 1.f/60);
     g_assert_cmpfloat(s.cap.width, ==, 29);
     s.down = TRUE;
-    s.target_lift = 1.5f;
-    for (int i = 0; i < 12; i++) lg_slider_step(&s, TRUE, 1.f/60);
+    for (int i = 0; i < 12; i++) { lg_slider_step(&s, TRUE, 1.f/60); g_assert_cmpfloat(s.cap.lift, ==, 0); }
     g_assert_cmpfloat(s.cap.height, >, 27);
     s.dragging = TRUE;
     s.stretch = 10;
-    s.target_lift = 4;
-    for (int i = 0; i < 5; i++) lg_slider_step(&s, TRUE, 1.f/60);
+    for (int i = 0; i < 5; i++) { lg_slider_step(&s, TRUE, 1.f/60); g_assert_cmpfloat(s.cap.lift, ==, 0); }
     g_assert_cmpfloat(s.cap.width, >, 39);
     g_assert_cmpfloat(s.cap.height, <, 25);
-    g_assert_cmpfloat(s.cap.lift, >, 3);
+    g_assert_cmpfloat(s.cap.lift, ==, 0);
     s.down = s.dragging = FALSE;
-    s.target_lift = s.stretch = 0;
+    s.stretch = 0;
     for (int i = 0; i < 120; i++) lg_slider_step(&s, FALSE, 1.f/120);
     g_assert_false(lg_slider_step(&s, FALSE, 1.f/120));
     g_assert_cmpfloat(s.cap.width, ==, 21);

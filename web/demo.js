@@ -9,7 +9,7 @@ const wallpapers=['./coast.png','./dusk.png'].map(src=>{const img=new Image();im
 const springs=new Map();
 const popup=new Spring(0,.27,.76);
 let popupOpen=false,anchor=$('#settings');
-const sliderState=new Map([$('#seek'),$('#strength')].map(el=>[el,{w:new Spring(21),h:new Spring(19),lift:new Spring(0),down:false,hot:false,lastX:0,stretch:0}]));
+const sliderState=new Map([$('#seek'),$('#strength')].map(el=>[el,{w:new Spring(21),h:new Spring(19),down:false,hot:false,lastX:0,stretch:0}]));
 function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(stage.clientWidth*dpr)),h=Math.max(1,Math.round(stage.clientHeight*dpr));
  if(scene.width!==w||scene.height!==h){scene.width=w;scene.height=h;renderer?.resize(w,h);backdropDirty=true;} }
 function drawScene(){
@@ -36,7 +36,7 @@ function pixels(rect){
 }
 function railFor(el,rect){
  const state=sliderState.get(el),r=pixels(el.getBoundingClientRect()),left=r.x+9*r.sx,right=r.x+r.w-9*r.sx,cy=r.y+r.h/2,t=(+el.value-+el.min)/(+el.max-+el.min);
- return {rail:[left,right,cy,r.sy],thumb:[left+(right-left)*t,state.w.x*r.sx,state.h.x*r.sy,1],lift:state.lift.x*r.sy};
+ return {railValue:t,rail:[left,right,cy,r.sy],thumb:[left+(right-left)*t,state.w.x*r.sx,state.h.x*r.sy,1],lift:0};
 }
 function morphRect(el,rect){
  if(el.id!=='popover')return rect;
@@ -63,16 +63,16 @@ function draw(){
 }
 function wake(){dirty=true;if(!frame)frame=requestAnimationFrame(tick);}
 function tick(t){
- frame=0;let dt=last?Math.min((t-last)/1000,.05):1/60;last=t;let active=false;
+ frame=0;const wasAnimating=last!==0;let dt=last?Math.min((t-last)/1000,.05):1/60;last=t;let active=false;
  resize();if(backdropDirty)drawScene();
  for(const s of springs.values())active=s.step(dt,reduced.matches)||active;
- for(const [el,s] of sliderState){s.stretch*=Math.max(0,1-14*dt);s.w.target=s.down?38+s.stretch:s.hot?29:21;s.h.target=s.down?24-.23*s.stretch:s.hot?23:19;s.lift.target=s.down?5:0;active=s.w.step(dt,reduced.matches)||active;active=s.h.step(dt,reduced.matches)||active;active=s.lift.step(dt,reduced.matches)||active;}
+ for(const [el,s] of sliderState){s.stretch*=Math.max(0,1-14*dt);s.w.target=s.down?38+s.stretch:s.hot?29:21;s.h.target=s.down?24-.23*s.stretch:s.hot?23:19;active=s.w.step(dt,reduced.matches)||active;active=s.h.step(dt,reduced.matches)||active;}
  active=popup.step(dt,reduced.matches)||active;
  const pop=$('#popover');
  if(!popupOpen&&popup.x===0)pop.hidden=true;
  if(!pop.hidden){pop.style.setProperty('--content-opacity',Math.max(0,(popup.x-.72)/.28));}
  if(playing){seconds=(seconds+dt*speed)%60;$('#seek').value=String(seconds);updateTime();active=true;}
- if(dirty||active){draw();dirty=false;}
+ if(dirty||active||wasAnimating){draw();dirty=false;}
  if(active){frame=requestAnimationFrame(tick);}else last=0;
 }
 function openPopup(open,trigger=anchor){
@@ -85,7 +85,7 @@ function openPopup(open,trigger=anchor){
 function updateTime(){const s=Math.floor(seconds);$('#time').textContent='00:'+String(s).padStart(2,'0')+' / 01:00';}
 for(const el of stage.querySelectorAll('button[data-glass]')){
  const s=new Spring(0);springs.set(el,s);
- for(const [ev,target] of [['pointerenter',1],['pointerleave',0],['pointerdown',-.8],['pointerup',1],['focus',1],['blur',0]])el.addEventListener(ev,()=>{s.target=target;wake();});
+ for(const [ev,target] of [['pointerenter',1],['pointerleave',0],['pointerdown',-.8],['pointerup',1],['focus',1],['blur',0]])el.addEventListener(ev,()=>{s.target=ev==='pointerup'&&!el.matches(':hover')?0:target;wake();});
 }
 for(const [el,s] of sliderState){
  el.addEventListener('pointerenter',()=>{s.hot=true;wake();});el.addEventListener('pointerleave',()=>{s.hot=false;wake();});

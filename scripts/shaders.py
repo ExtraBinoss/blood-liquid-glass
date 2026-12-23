@@ -17,7 +17,7 @@ fragment=fragments('gp_glass_fragment')
 a,b=fragment.split('#include "thumb.glsl.h"')
 fragment=decode(strip_comments(a))+decode(strip_comments(thumb))+decode(strip_comments(b))
 # Web-only optional material parameters. Defaults reproduce the copied GLSL.
-fragment=fragment.replace("uniform float corner, button, opacity, detail;", "uniform float corner, button, opacity, detail; uniform int materialTone; uniform float refractionScale, blurScale;")
+fragment=fragment.replace("uniform float corner, button, opacity, detail, buttonBase;", "uniform float corner, button, opacity, detail, buttonBase; uniform int materialTone; uniform float refractionScale, blurScale;")
 fragment=fragment.replace("p + .93*radius*ray.xy/(-ray.z)", "p + refractionScale*.93*radius*ray.xy/(-ray.z)")
 fragment=fragment.replace("vec2 split = n.xy*.74*pow(slope,4.);", "vec2 split = refractionScale*n.xy*.74*pow(slope,4.);")
 fragment=fragment.replace("vec2 k = vec2(corner < 500. ? 2.4 : .95);", "vec2 k = blurScale*vec2(corner < 500. ? 2.4 : .95);")
