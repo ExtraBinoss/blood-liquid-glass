@@ -13,6 +13,7 @@ export async function loadBloodGlass(url=new URL('./liquid-glass.wasm',import.me
     capacity=n;
   }
   return {
+    byteLength:bytes.byteLength,
     render(rgba,w,h,accent=0) {
       if(!Number.isInteger(w)||!Number.isInteger(h)||h<2||h>512||w<h||w>4096)throw RangeError('Invalid capsule size');
       const n=w*h*4;if(rgba&&rgba.length!==n)throw RangeError('Invalid backdrop size');

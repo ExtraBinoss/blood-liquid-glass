@@ -111,7 +111,7 @@ const cap=$('#wasm-demo'),capctx=cap.getContext('2d');
 function renderWasm(){
  if(!wasm)return;const w=cap.width,h=cap.height;const bg=document.createElement('canvas');bg.width=w;bg.height=h;const c=bg.getContext('2d');const g=c.createLinearGradient(0,0,w,h);['#1857de','#f46f9c','#ffbe65','#883ae7'].forEach((v,i)=>g.addColorStop(i/3,v));c.fillStyle=g;c.fillRect(0,0,w,h);
  c.fillStyle='#fffd';for(let i=0;i<w;i+=28)c.fillRect(i,0,3,h);
- const start=performance.now(),data=wasm.render(c.getImageData(0,0,w,h).data,w,h,wasmTone);capctx.putImageData(new ImageData(data,w,h),0,0);$('#wasm-status').textContent=(performance.now()-start).toFixed(2)+' ms · Blood WASM';cap.dataset.ready='true';
+ const data=wasm.render(c.getImageData(0,0,w,h).data,w,h,wasmTone);capctx.putImageData(new ImageData(data,w,h),0,0);$('#wasm-status').textContent=(wasm.byteLength/1024).toFixed(1)+' KiB · Blood WASM';cap.dataset.ready='true';
 }
 $('#wasm-tone').onclick=()=>{wasmTone=(wasmTone+1)%3;renderWasm();};
 try {renderer=new GlassRenderer(canvas);stage.classList.add('gpu-ready');$('#status').textContent='WebGL2 · Glimpse shader';stage.dataset.gpu='ready';}
