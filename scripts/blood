@@ -3,12 +3,15 @@ set -eu
 project=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
 tools="$project/../toolchain"
 if [ -z "${BLOOD_BIN:-}" ]; then
-    if [ ! -r "$tools/glimpse-blood-dev.rev" ] || [ "$(cat "$project/blood.rev")" != "$(cat "$tools/glimpse-blood-dev.rev")" ]; then
-        echo 'Set BLOOD_BIN and BLOOD_STD_STORE to a compiler/store matching blood.rev.' >&2
+    if [ -r "$tools/glimpse-blood-dev.rev" ] && [ "$(cat "$project/blood.rev")" = "$(cat "$tools/glimpse-blood-dev.rev")" ] && [ -x "$tools/glimpse-blood-dev" ]; then
+        BLOOD_BIN="$tools/glimpse-blood-dev"
+        export BLOOD_STD_STORE="${BLOOD_STD_STORE:-$tools/glimpse-std-store}"
+    elif command -v blood >/dev/null 2>&1; then
+        BLOOD_BIN=$(command -v blood)
+    else
+        echo 'Install Blood v0.0.19 or set BLOOD_BIN and BLOOD_STD_STORE.' >&2
         exit 1
     fi
-    BLOOD_BIN="$tools/glimpse-blood-dev"
-    export BLOOD_STD_STORE="${BLOOD_STD_STORE:-$tools/glimpse-std-store}"
 fi
 export BLOOD_TOOLCHAIN=local BLOOD_TOOLCHAIN_AUTO=0
 exec "$BLOOD_BIN" "$@"

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if [ ! -s web/liquid-glass.wasm ]; then scripts/build; fi
+out=${1:-build/pages}
+mkdir -p "$out"
+# Export a self-contained static site, with no development or source files.
+for f in index.html style.css demo.js renderer.js shaders.js motion.js wasm.js liquid-glass.wasm coast.png dusk.png; do
+    cp "web/$f" "$out/$f"
+done
+touch "$out/.nojekyll"

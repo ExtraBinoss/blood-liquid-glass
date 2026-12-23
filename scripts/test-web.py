@@ -21,7 +21,7 @@ with sync_playwright() as p:
     # Render a deterministic grey patch with the production shader to check
     # actual track pixels at exact min/max and continuous hover at zero.
     optics=page.evaluate("""async () => {
-      const {GlassRenderer}=await import('/renderer.js');
+      const {GlassRenderer}=await import(new URL('renderer.js',document.baseURI));
       const canvas=document.createElement('canvas'), bg=document.createElement('canvas');
       const renderer=new GlassRenderer(canvas);renderer.resize(200,100);bg.width=200;bg.height=100;
       const ctx=bg.getContext('2d');ctx.fillStyle='#808080';ctx.fillRect(0,0,200,100);
